@@ -358,7 +358,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 </script>
 <script>
 'use strict';
-const APP_VERSION='5.03';
+const APP_VERSION='5.04';
 const STORAGE_KEY='saehopeEducationManagerV3', LEGACY_KEY='saehopeEducationManager', LEGACY_COPY_KEY=STORAGE_KEY+'_legacyOriginal', BEFORE_KEY=STORAGE_KEY+'_beforeRestore', OLD_MARK='[일부 또는 전체 시간 미입력]';
 const $=id=>document.getElementById(id), clone=x=>JSON.parse(JSON.stringify(x));
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -855,7 +855,7 @@ function restoreChoice(next,scope){return new Promise(done=>{const years=Object.
 function mergeYear(next,y){const cur=clone(data);for(const s of next.staff)if(!cur.staff.some(c=>c.id===s.id))cur.staff.push(clone(s));cur.years[y]=clone(next.years[y]);if(!cur.staff.length&&next.settings)cur.settings=clone(next.settings);return cur;}
 function yearBackupCard(){const ys=Object.keys(data.years).sort().reverse();const yb=plain(data.meta.yearBackups)?data.meta.yearBackups:{};const sel=el('select',{'aria-label':'백업할 연도'},ys.map(v=>{const o=el('option',{value:v},v+'년');o.selected=v===String(currentYear);return o;}));
  const rows=ys.map(v=>{const i=yearInfo(v);return el('tr',{},el('td',{},v+'년'),el('td',{},String(i.edu)),el('td',{},String(i.rec)),el('td',{},String(i.cert)),el('td',{},yb[v]||'아직 없음'),el('td',{},button('이 연도 백업',()=>backupYear(v),'smallbutton')));});
- return card('연도별 백업',hint('한 해 자료(교육 목록·이수 기록·희망이음 비교자료·그 해 수료증 PDF)와 직원 명단만 담습니다. 해가 지날수록 전체 백업은 커지므로, 지난 연도는 한 번 연도별로 받아 PC 밖에 보관하고 평소에는 올해만 백업하시면 됩니다. 복원할 때는 그 연도만 바뀌고 다른 연도는 그대로입니다.'),el('div',{class:'actions'},el('label',{},'연도 ',sel),button('선택한 연도만 백업',()=>backupYear(sel.value),'primary')),el('table',{class:'table'},el('thead',{},el('tr',{},['연도','교육','이수 기록','수료증','마지막 연도별 백업',''].map(t=>el('th',{},t)))),el('tbody',{},rows)));}
+ return card('연도별 백업 · 가져오기',hint('한 해 자료(교육 목록·이수 기록·희망이음 비교자료·그 해 수료증 PDF)와 직원 명단만 담습니다. 해가 지날수록 전체 백업은 커지므로, 지난 연도는 한 번 연도별로 받아 PC 밖에 보관하고 평소에는 올해만 백업하시면 됩니다.'),el('div',{class:'actions'},el('label',{},'연도 ',sel),button('선택한 연도만 백업',()=>backupYear(sel.value),'primary'),button('📂 연도별 백업 가져오기',()=>$('restoreInput').click())),hint('“연도별 백업 가져오기”로 백업 파일을 고르면, 그 연도만 백업 내용으로 바뀌고 다른 연도는 그대로입니다. (전체 백업 파일을 골라도 한 연도만 골라 가져올 수 있습니다)'),el('table',{class:'table'},el('thead',{},el('tr',{},['연도','교육','이수 기록','수료증','마지막 연도별 백업',''].map(t=>el('th',{},t)))),el('tbody',{},rows)));}
 function renderBackup(p){
  p.append(printToolbar('백업·설정 현황 인쇄'));
  p.append(card('자료 백업',hint('JSON은 전체 자료 복원용입니다. CSV는 엑셀에서 확인·인쇄하기 위한 조회용이며 복원할 수 없습니다. 백업은 월 1회 이상 저장하고 PC 밖(USB·클라우드 등)에도 보관하십시오.'),el('p',{},'마지막 백업 다운로드: ',el('strong',{},data.meta.lastBackup||'아직 없음')),el('div',{class:'actions'},button('JSON 백업 저장',backup,'primary'),button('요약 CSV',()=>exportCSV('summary')),button('상세 CSV',()=>exportCSV('detail')))));
