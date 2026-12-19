@@ -358,7 +358,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 </script>
 <script>
 'use strict';
-const APP_VERSION='5.02';
+const APP_VERSION='5.03';
 const STORAGE_KEY='saehopeEducationManagerV3', LEGACY_KEY='saehopeEducationManager', LEGACY_COPY_KEY=STORAGE_KEY+'_legacyOriginal', BEFORE_KEY=STORAGE_KEY+'_beforeRestore', OLD_MARK='[일부 또는 전체 시간 미입력]';
 const $=id=>document.getElementById(id), clone=x=>JSON.parse(JSON.stringify(x));
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -643,7 +643,7 @@ function renderCompleted(p){
 function hopeCertFix(sid,x){const ch=[x.dh?'시간 '+hoursText(x.a.hours)+' → '+hoursText(x.xh):'',x.dd?'이수일 '+x.a.date+' → '+x.xd:''].filter(Boolean);if(!ch.length||!confirm(x.e.name+'\n'+ch.join('\n')+'\n\n희망이음에 입력된 대로 고칠까요? (수료증 파일은 그대로 둡니다)'))return;
  commit(d=>{const yd=writableYear(d),a=yd.records?.[sid]?.[x.e.id];assert(a,'이수 기록을 찾을 수 없습니다.');const n={...a};if(x.dh){n.hours=x.xh;delete n.hoursUnverified;}if(x.dd)n.date=x.xd;n.byCert=true;writeRecord(yd,sid,x.e.id,n);},x.e.name+': 희망이음대로 고쳤습니다.');}
 // 교육이수명에서 시간 고치기: 직접 입력, 또는 수료증 시간·희망이음 시간 중 골라서
-function hoursEditDialog(staff,e){const sid=staff.id,a=peekRecord(sid)[e.id];if(!a)return;const lr=hopeRows(sid).filter(r=>r.target===e.id),allH=lr.length&&lr.every(r=>typeof r.hours==='number'),xh=allH?Math.round(lr.reduce((t,r)=>t+r.hours,0)*100)/100:null;
+function hoursEditDialog(staff,e){const sid=staff.id,a=peekRecord(sid)[e.id];if(!a)return;const lr=hopeRows(sid).filter(r=>r.target===e.id),allH=lr.length&&lr.every(r=>typeof r.hours==='number'),xh=allH?Math.round(lr.reduce((t,r)=>t+hopeH(r.hours),0)*100)/100:null;
  const sc=scanSess(sid).rows.filter(r=>r.sid===sid&&r.eid===e.id&&typeof r.hours==='number'),ch=typeof a.certHours==='number'?a.certHours:sc.length?scanGroupInfo(sc,true).hours:null;
  const close=()=>{ov.remove();document.removeEventListener('keydown',key);},key=ev=>{if(ev.key==='Escape')close();};
  const inp=el('input',{type:'number',min:'0',max:'1000',step:'0.1',value:a.hours===null?'':String(a.hours),'aria-label':'실제 교육시간',style:'width:90px'});
@@ -660,7 +660,7 @@ function hoursEditDialog(staff,e){const sid=staff.id,a=peekRecord(sid)[e.id];if(
    el('div',{class:'row',style:'gap:6px;flex-wrap:wrap'},ch!==null?opt('수료증',ch,'primary'):null,e.inst?opt('기관 인정('+e.inst.min+'분)',e.inst.hours):null,xh!==null?opt('희망이음',xh):null,reread),
    instBox,
    ch===null&&a.cert?el('div',{class:'small'},'이 수료증의 시간은 아직 기억되어 있지 않습니다. “수료증 다시 읽어서 시간 확인”을 누르면 수료증을 읽어 대조표에 시간을 보여 줍니다.'):null,
-   xh!==null&&lr.length>1?el('div',{class:'small'},'희망이음 시간은 '+lr.length+'회차 합계입니다 ('+lr.map(r=>(r.date||'')+' '+hoursText(r.hours)).join(', ')+').'):null,
+   xh!==null&&lr.length>1?el('div',{class:'small'},'희망이음 시간은 '+lr.length+'회차 합계입니다 ('+lr.map(r=>(r.date||'')+' '+hoursText(hopeH(r.hours))).join(', ')+').'):null,
    el('div',{class:'row',style:'gap:6px'},el('span',{},'직접 입력'),inp,el('span',{},'시간'),button('저장',()=>save(inp.value),'primary')),
    el('div',{class:'small'},'고친 시간은 희망이음 엑셀을 다시 올려도 바뀌지 않습니다.'))));
  document.body.append(ov);document.addEventListener('keydown',key);inp.focus();}
@@ -691,7 +691,7 @@ function certPageCount(a){const m=a&&a.cert&&String(a.cert.name||'').match(/_([\
 function hopeCheckItems(sid){const rows=hopeRows(sid),hasX=rows.length>0,rec=peekRecord(sid),out=[];
  for(const e of courses().filter(x=>own(rec,x.id)).sort((a,b)=>(Number(requiredFor(sid,b))-Number(requiredFor(sid,a)))||korName(a,b))){const a=rec[e.id],lr=rows.filter(r=>r.target===e.id).sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))),it={e,a,lr,flags:new Set(),xh:null,xs:'',xe:''};
   if(!a.cert)it.flags.add('nocert');if(hasX&&!lr.length)it.flags.add('nohope');
-  if(lr.length){const allH=lr.every(r=>typeof r.hours==='number');it.xh=allH?Math.round(lr.reduce((t,r)=>t+r.hours,0)*100)/100:null;if(!allH)it.flags.add('noh');
+  if(lr.length){const allH=lr.every(r=>typeof r.hours==='number');it.xh=allH?Math.round(lr.reduce((t,r)=>t+hopeH(r.hours),0)*100)/100:null;if(!allH)it.flags.add('noh');
    it.xs=lr.map(r=>r.date).filter(Boolean).sort()[0]||'';it.xe=lr.map(r=>r.end||r.date).filter(Boolean).sort().pop()||'';
    if(it.xh!==null&&typeof a.hours==='number'&&Math.abs(a.hours-it.xh)>0.001)it.flags.add('time');
    if(a.date&&lr.some(r=>r.date)&&!lr.some(r=>r.date&&a.date>=r.date&&a.date<=(r.end||r.date)))it.flags.add('date');
@@ -828,11 +828,11 @@ function hopeCertCard(sid){const items=hopeCheckItems(sid);if(!items.length)retu
  const ht=(h)=>h===null||h===undefined?'시간 없음':hoursText(h);
  const myCell=x=>el('div',{},el('div',{},ht(x.a.hours),' · ',x.a.date||'날짜 없음'),!x.a.cert?el('div',{class:'small no'},'수료증 없음'):(typeof x.a.certHours==='number'&&Math.abs(x.a.certHours-(x.a.hours??0))>0.001?el('div',{class:'small'},'수료증에 적힌 시간 '+hoursText(x.a.certHours)):null));
  const xCell=x=>{if(!x.lr.length)return el('span',{class:'no'},'없음');const k=sid+'|'+x.e.id;const dt=x.xs?x.xs+(x.xe&&x.xe!==x.xs?' ~ '+x.xe:''):'날짜 없음';const nm=[...new Set(x.lr.map(r=>r.name))];
-  return el('div',{},el('div',{},ht(x.xh),' · ',dt),nm.length&&(x.flags.has('name')||nm.some(n=>n!==x.e.name))?el('div',{class:'small'},'희망이음 교육명: '+nm.join(' / ')):null,x.lr.length>1?el('button',{type:'button',class:'linklike',onclick:()=>{HC2_OPEN[k]=!HC2_OPEN[k];render();}},x.lr.length+'줄 합계 '+(HC2_OPEN[k]?'접기':'보기')):null);};
+  const rawSum=Math.round(x.lr.reduce((t,r)=>t+(typeof r.hours==='number'?r.hours:0),0)*100)/100;return el('div',{},el('div',{},ht(x.xh),' · ',dt),typeof x.xh==='number'&&Math.abs(rawSum-x.xh)>0.001?el('div',{class:'small'},'엑셀에는 '+fmt(rawSum)+'시간 ('+Math.round(rawSum*60)+'분)'):null,nm.length&&(x.flags.has('name')||nm.some(n=>n!==x.e.name))?el('div',{class:'small'},'희망이음 교육명: '+nm.join(' / ')):null,x.lr.length>1?el('button',{type:'button',class:'linklike',onclick:()=>{HC2_OPEN[k]=!HC2_OPEN[k];render();}},x.lr.length+'줄 합계 '+(HC2_OPEN[k]?'접기':'보기')):null);};
  const res=o=>o.st==='ok'?el('span',{class:'ok'},'✔ 일치'):el('div',{},...o.d.map(t=>el('div',{class:o.st==='checked'?'small':'hc-diff'},t)),o.st==='checked'?el('div',{class:'ok small'},'✔ 확인함'):null);
  const act=o=>el('div',{class:'row',style:'gap:4px;flex-wrap:wrap'},o.st==='diff'?button('확인함',()=>hcCheck(sid,o.x,true),'smallbutton primary'):null,o.st==='checked'?button('확인 취소',()=>hcCheck(sid,o.x,false),'smallbutton'):null,o.st!=='ok'&&(o.x.flags.has('time')||o.x.flags.has('noh'))?button('시간 고치기',()=>hoursEditDialog(staff,o.x.e),'smallbutton'):null);
  const rows=[];for(const o of shown){const x=o.x;rows.push(el('tr',{class:o.st==='diff'?'hc-row-bad':''},td(el('strong',{},x.e.name),' ',individualTag(sid,x.e)),td(myCell(x)),td(xCell(x)),td(res(o)),td(act(o))));
-  if(HC2_OPEN[sid+'|'+x.e.id]&&x.lr.length>1)rows.push(el('tr',{class:'hc-sub'},el('td',{colspan:'5'},table(['희망이음 교육명','날짜','시간',''],x.lr.map(r=>el('tr',{},td(r.name),td((r.date||'—')+(r.end&&r.end!==r.date?' ~ '+r.end:'')),td(r.hours!==undefined&&r.hours!==null?hoursText(r.hours):'—'),td(x.flags.has('dup')?button('이 줄 빼기 (중복)',()=>hopeRowRetire(sid,r),'smallbutton'):null)))))));}
+  if(HC2_OPEN[sid+'|'+x.e.id]&&x.lr.length>1)rows.push(el('tr',{class:'hc-sub'},el('td',{colspan:'5'},table(['희망이음 교육명','날짜','시간',''],x.lr.map(r=>el('tr',{},td(r.name),td((r.date||'—')+(r.end&&r.end!==r.date?' ~ '+r.end:'')),td(r.hours!==undefined&&r.hours!==null?hoursText(hopeH(r.hours))+(hopeH(r.hours)!==r.hours?' (엑셀 '+fmt(r.hours)+')':''):'—'),td(x.flags.has('dup')?button('이 줄 빼기 (중복)',()=>hopeRowRetire(sid,r),'smallbutton'):null)))))));}
  return card('수료증 ↔ 희망이음 비교',hint('교육이수명(수료증)과 희망이음의 교육명·시간·날짜를 비교합니다. 다르지만 수료증이 맞으면 “확인함”을 누르십시오.'),head,
   shown.length?table(['교육명','교육이수명 (수료증)','희망이음','결과',''],rows):null);}
 // ===== 5.01 연도별 백업·복원 =====
@@ -882,6 +882,7 @@ const HOPE_TITLE_RANK=['교육명','교육제목','교육일지명','교육일�
 function hopeSheetRows(ws){const g=XLSX.utils.decode_range(ws['!ref']||'A1'),range={s:{r:0,c:g.s.c},e:{r:Math.min(g.e.r,10001),c:Math.min(g.e.c,g.s.c+99)}};const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',blankrows:false,range});assert(rows.length<=10000,'10,000행 초과');return rows;}
 // ===== 5.00 시간 규칙: 실제 시·분이 확인된 경우에만 한 번 적용 (0~29분 0, 30~49분 0.5, 정확히 40분 0.7(기관 예외), 50~59분 1, 60분 이상은 나머지 30분 이상이면 +0.5) =====
 function hoursFromMinutes(m){m=Math.round(Number(m));if(!(m>0))return 0;if(m<30)return 0;if(m<60)return m===40?0.7:(m<50?0.5:1);const h=Math.floor(m/60),r=m%60;return h+(r>=30?0.5:0);}
+function hopeH(v){if(typeof v!=='number'||!isFinite(v))return v;if(Math.abs(v*2-Math.round(v*2))<1e-9||Math.abs(v-0.7)<1e-9)return v;return hoursFromMinutes(Math.round(v*60));}
 function hopeRoundHours(v){return hoursFromMinutes(Math.round(Number(v)*60));}
 // 희망이음 엑셀: 시작일·종료일·기관·승인상태·등록번호·원본 시간 칸
 const HOPE_ENDCOL=/^(종료일자|종료일|교육종료일|교육종료일자|종료날짜|교육종료)$/,HOPE_ORG=/^(교육기관|교육기관명|기관|기관명|주관기관|실시기관|교육주관)$/,HOPE_ST=/^(승인상태|결재상태|처리상태|상태|승인여부)$/,HOPE_RID=/^(교육등록번호|등록번호|교육번호|교육일지번호|일지번호|관리번호|교육id|교육아이디)$/;
@@ -1047,7 +1048,7 @@ function hopeNearOwn(sid,name){const rec=peekRecord(sid);let best=null;for(const
 function hopeRowOk(r,y){assert(plain(r)&&(r.target===''||validId(r.target)),'엑셀 연결 정보가 올바르지 않습니다.');str(r.name,'엑셀 교육명',1000);assert(r.name.trim(),'엑셀 교육명이 비어 있습니다.');assert(r.hours===undefined||(typeof r.hours==='number'&&validHours(r.hours)),'엑셀 이수시간이 올바르지 않습니다.');assert(r.date===undefined||validDate(r.date,y),'엑셀 교육일이 올바르지 않습니다.');assert(r.end===undefined||validDate(r.end,y),'엑셀 종료일이 올바르지 않습니다.');for(const k of ['org','st','rid','hraw'])if(r[k]!==undefined)str(r[k],'엑셀 '+k,200);assert(r.src===undefined||plain(r.src),'엑셀 출처가 올바르지 않습니다.');assert(r.prev===undefined||plain(r.prev),'엑셀 정정 이력이 올바르지 않습니다.');assert(r.match===undefined||['exact','similar','manual','manual-none'].includes(r.match),'엑셀 연결 방식이 올바르지 않습니다.');assert(r.score===undefined||(typeof r.score==='number'&&r.score>=0&&r.score<=1),'엑셀 유사도가 올바르지 않습니다.');}
 function staffNameOf(sid){const s=data.staff.find(x=>x.id===sid);return s?s.name:'';}
 function hopeToggle(sid,eid,done){return commit(d=>{const yd=writableYear(d),h=hopeEnsure(yd,sid);h.status[eid]={done,checkedAt:localStamp(),source:'직접 확인'};hopeCleanup(yd,sid);},staffNameOf(sid)+' · 희망이음 등록 여부를 저장했습니다.');}
-function hopeRowLabel(r){return r.name+[r.date?' · '+r.date:'',r.hours!==undefined?' · '+hoursText(r.hours):''].join('');}
+function hopeRowLabel(r){return r.name+[r.date?' · '+r.date:'',r.hours!==undefined?' · '+hoursText(hopeH(r.hours)):''].join('');}
 function setHopeLinkRow(key,eid,sid=hopeStaff){commit(d=>{const yd=writableYear(d),h=yd.hopeStaff?.[sid],row=(h?.rows||[]).find(r=>hopeRowKey(r)===key);assert(row,'희망이음 교육목록에서 해당 교육을 찾을 수 없습니다.');const before=hopeLinkedIds(h);row.target=eid;row.match=eid?'manual':'manual-none';delete row.score;syncHopeStaff(yd,sid,before,'엑셀 수동 연결');},eid?'“'+hopeRowLabel(hopeRows(sid).find(r=>hopeRowKey(r)===key)||{name:''})+'”을(를) 연결했습니다.':'연결을 뺐습니다.');}
 function hopeIsFree(r,sid=hopeStaff){const rec=peekRecord(sid);return !r.target||!courses().some(e=>e.id===r.target)||!own(rec,r.target);}
 function hopeSessionSelect(e,label,sid=hopeStaff){const all=hopeRows(sid);if(!all.length)return null;const byScore=(a,b)=>hopeScore(b.name,e.name)-hopeScore(a.name,e.name)||String(a.date||'').localeCompare(String(b.date||''));const free=all.filter(r=>hopeIsFree(r,sid)).sort(byScore),used=all.filter(r=>!hopeIsFree(r,sid)&&r.target!==e.id).sort(byScore);
@@ -1058,7 +1059,7 @@ function hopeRemoveSession(key,sid=hopeStaff){const row=hopeRows(sid).find(r=>ho
 function hopeRemoveRow(name,sid=hopeStaff){if(!confirm('“'+name+'”을(를) '+staffNameOf(sid)+' 직원의 희망이음 교육목록에서 삭제하시겠습니까? (엑셀 파일에는 영향이 없습니다)\n같은 엑셀을 다시 올려도 이 교육명은 다시 추가되지 않습니다. 되돌리려면 “교육목록 비우기” 후 다시 올리십시오.'))return;const k=hopeKey(name);commit(d=>{const yd=writableYear(d),h=yd.hopeStaff?.[sid];if(!h)return;const before=hopeLinkedIds(h),rk=k.slice(0,500);h.rows=h.rows.filter(r=>hopeKey(r.name)!==k);h.removed=[...(h.removed||[]).filter(x=>x!==rk),rk].slice(-2000);syncHopeStaff(yd,sid,before);},'목록에서 삭제했습니다. 같은 엑셀을 다시 올려도 이 교육명은 제외됩니다.');}
 function hopeUniqByName(rows){const seen=new Set();return rows.filter(r=>{const k=hopeKey(r.name);if(seen.has(k))return false;seen.add(k);return true;});}
 function hopeSessions(name,sid=hopeStaff){const k=hopeKey(name);return hopeRows(sid).filter(r=>hopeKey(r.name)===k).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));}
-function hopeSessionText(name,sid=hopeStaff){const ss=hopeSessions(name,sid);const one=r=>[r.hours!==undefined?hoursText(r.hours):'',r.date||''].filter(Boolean).join(' · ');return ss.length>1?ss.length+'회: '+ss.map(r=>one(r)||'날짜 없음').join(' / '):one(ss[0]||{});}
+function hopeSessionText(name,sid=hopeStaff){const ss=hopeSessions(name,sid);const one=r=>[r.hours!==undefined?hoursText(hopeH(r.hours)):'',r.date||''].filter(Boolean).join(' · ');return ss.length>1?ss.length+'회: '+ss.map(r=>one(r)||'날짜 없음').join(' / '):one(ss[0]||{});}
 function hopeUnlinkedRows(sid=hopeStaff){const rec=peekRecord(sid);return hopeRows(sid).filter(r=>!r.target||!courses().some(e=>e.id===r.target)||!own(rec,r.target));}
 function hopeDupMap(sid=hopeStaff){const ids=new Set(courses().map(e=>e.id)),m=new Map();hopeUniqByName(hopeRows(sid).filter(r=>r.target&&ids.has(r.target)&&r.match!=='manual').map(r=>({...r,name:hopeKey(r.name)+'\u0001'+r.target}))).forEach(r=>{m.set(r.target,(m.get(r.target)||0)+1);});for(const [k,v] of [...m])if(v<2)m.delete(k);return m;}
 function hopeKeepOnly(name,eid,sid=hopeStaff){const k=hopeKey(name);const others=hopeRows(sid).filter(r=>r.target===eid&&hopeKey(r.name)!==k);if(!others.length)return;if(!confirm('“'+name+'”만 연결하고 아래 '+others.length+'개 엑셀 교육명의 연결을 해제하시겠습니까?\n\n'+others.map(r=>r.name).join('\n')+'\n\n해제된 교육명은 “연결되지 않은 희망이음 교육목록”으로 옮겨지며, 다른 교육과 다시 연결할 수 있습니다.'))return;commit(d=>{const yd=writableYear(d),h=yd.hopeStaff?.[sid];assert(h,'희망이음 교육목록이 없습니다.');const before=hopeLinkedIds(h);h.rows.forEach(r=>{if(r.target===eid){if(hopeKey(r.name)===k){r.match='manual';delete r.score;}else{r.target='';r.match='manual-none';delete r.score;}}});syncHopeStaff(yd,sid,before,'엑셀 수동 연결');},'“'+name+'”만 남기고 중복 연결 '+others.length+'건을 해제했습니다.');}
@@ -1066,7 +1067,7 @@ function hopeIsDup(e,sid=hopeStaff){return hopeUniqByName(hopeRows(sid).filter(r
 function hopeIsLinked(e,sid=hopeStaff){return hopeRows(sid).some(r=>r.target===e.id);}
 function hopeExcelNames(e,sid=hopeStaff){return [...new Set(hopeRows(sid).filter(r=>r.target===e.id).map(r=>r.name))];}
 function hopeLinkAllSuggested(){const sid=hopeStaff,pairs=hopeUnlinkedRows(sid).filter(r=>r.match!=='manual-none').map(r=>{const sg=hopeSuggest(r.name);return sg?[r,sg.e]:null;}).filter(Boolean);if(!pairs.length){say('추천할 교육이 없습니다.');return;}if(!confirm('추천 교육이 있는 '+pairs.length+'건을 모두 추천대로 연결하시겠습니까?\n\n'+pairs.map(([r,e])=>hopeRowLabel(r)+' → '+e.name).join('\n')))return;const ks=new Map(pairs.map(([r,e])=>[hopeRowKey(r),e.id]));commit(d=>{const yd=writableYear(d),h=yd.hopeStaff[sid],before=hopeLinkedIds(h);h.rows.forEach(r=>{const id=ks.get(hopeRowKey(r));if(id){r.target=id;r.match='manual';delete r.score;}});syncHopeStaff(yd,sid,before,'엑셀 수동 연결');},pairs.length+'건을 추천대로 연결했습니다.');}
-function hopeRecordFor(e,sid){const rows=hopeRows(sid).filter(r=>r.target===e.id),h=rows.find(r=>r.hours!==undefined),dt=rows.find(r=>r.date);return{hours:h?h.hours:e.hours,date:dt?dt.date:'',note:'희망이음 엑셀에서 등록'};}
+function hopeRecordFor(e,sid){const rows=hopeRows(sid).filter(r=>r.target===e.id),h=rows.find(r=>r.hours!==undefined),dt=rows.find(r=>r.date);return{hours:h?hopeH(h.hours):e.hours,date:dt?dt.date:'',note:'희망이음 엑셀에서 등록'};}
 function hopeNotTaken(sid=hopeStaff){const r=peekRecord(sid),linked=hopeLinkedIds(hopeOf(sid));return courses().filter(e=>linked.has(e.id)&&!own(r,e.id));}
 // 요약
 function hopeCourseText(e){const c=hopeCourseCount(e);return c.total?'등록 '+c.done+' / '+c.total+'명':'—';}
@@ -1107,7 +1108,7 @@ function renderHopeStaff(p){
 // 연결된 회차 중 하나라도 엑셀 시간이 비어 있으면 시간은 바꾸지 않음 (날짜는 맞춤).
 function hopeSyncPlan(yd,sid){const h=yd?.hopeStaff?.[sid],rec=yd?.records?.[sid];if(!h||!rec)return [];const out=[];
  for(const e of yd.educations){if(!own(rec,e.id)||rec[e.id].byCert)continue;const lr=h.rows.filter(r=>r.target===e.id);if(!lr.length)continue;const a=rec[e.id];
-  const allH=lr.every(r=>typeof r.hours==='number'&&r.hours>0),xh=allH?Math.round(lr.reduce((s,r)=>s+r.hours,0)*10)/10:null,ds=lr.map(r=>r.date).filter(Boolean).sort(),xd=ds.length?ds[ds.length-1]:'';
+  const allH=lr.every(r=>typeof r.hours==='number'&&r.hours>0),xh=allH?Math.round(lr.reduce((s,r)=>s+hopeH(r.hours),0)*10)/10:null,ds=lr.map(r=>r.date).filter(Boolean).sort(),xd=ds.length?ds[ds.length-1]:'';
   const ch={};if(xh!==null&&a.hours!==xh)ch.hours=[a.hours,xh];if(xd&&a.date!==xd)ch.date=[a.date||'',xd];if(Object.keys(ch).length)out.push({eid:e.id,name:e.name,ch,n:lr.length,noH:!allH});}
  return out;}
 function hopeSyncApply(yd,sid){const plan=hopeSyncPlan(yd,sid);for(const x of plan){const a={...yd.records[sid][x.eid]};if(x.ch.hours){a.hours=x.ch.hours[1];delete a.hoursUnverified;}if(x.ch.date)a.date=x.ch.date[1];writeRecord(yd,sid,x.eid,a);}return plan;}
@@ -1186,7 +1187,7 @@ function renderHopeUnlinked(p){const sid=hopeStaff,h=hopeOf(sid),all=hopeUniqByN
  if(removed.length)parts.push(el('h3',{style:'margin:20px 0 6px'},'목록에서 삭제한 엑셀 교육명 '+removed.length+'건'),hint('“목록에서 삭제”로 제외한 교육명입니다(띄어쓰기 없이 표시). 삭제를 취소하면 같은 엑셀을 다시 올릴 때 다시 추가됩니다.'),table(['삭제한 교육명','관리'],removed.map(k=>el('tr',{},td((i=>i>=0&&/^(\d{4}-\d{2}-\d{2})?$/.test(k.slice(i+1))?k.slice(0,i)+(k.slice(i+1)?' ('+k.slice(i+1)+')':''):k)(k.lastIndexOf('|'))),td(button('삭제 취소',()=>hopeRestoreRemoved(k),'smallbutton no-print'))))));
  p.append(card('희망이음 확인 필요 '+total+'건',el('div',{class:'row'},miss.length?hopeRegBadge(false):null,miss.length?el('span',{class:'no'},miss.length+'개'):null,unlinked.length?el('span',{class:'small'},'· 교육이수명에 없는 엑셀 교육명 '+unlinked.length+'건'):null,removed.length?el('span',{class:'small'},'· 삭제한 교육명 '+removed.length+'건'):null),...parts));}
 // 희망이음 엑셀에 올라온 이 직원 교육의 전체 시간 (같은 교육을 여러 번 들었으면 회차마다 더함)
-function hopeHoursTile(sid,rows,scope){const withH=rows.filter(r=>typeof r.hours==='number'),noH=rows.length-withH.length,sum=Math.round(withH.reduce((s,r)=>s+r.hours,0)*10)/10;
+function hopeHoursTile(sid,rows,scope){const withH=rows.filter(r=>typeof r.hours==='number'),noH=rows.length-withH.length,sum=Math.round(withH.reduce((s,r)=>s+hopeH(r.hours),0)*10)/10;
  const rec=peekRecord(sid),recSum=Math.round(scope.reduce((s,e)=>{const a=rec[e.id];return s+(a&&typeof a.hours==='number'?a.hours:0);},0)*10)/10,color='#1d4f91';
  return el('div',{class:'hope-hours-tile',role:'group','aria-label':'전체 교육시간',style:'flex:1;min-width:170px;text-align:left;padding:12px 16px;border-radius:12px;border:2px solid transparent;background:#edf3fb'},
   el('div',{style:'font-size:0.85em;color:'+color+';font-weight:600'},'⏱ 전체 교육시간'),
