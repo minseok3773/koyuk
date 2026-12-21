@@ -358,7 +358,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 </script>
 <script>
 'use strict';
-const APP_VERSION='5.04';
+const APP_VERSION='5.05';
 const STORAGE_KEY='saehopeEducationManagerV3', LEGACY_KEY='saehopeEducationManager', LEGACY_COPY_KEY=STORAGE_KEY+'_legacyOriginal', BEFORE_KEY=STORAGE_KEY+'_beforeRestore', OLD_MARK='[일부 또는 전체 시간 미입력]';
 const $=id=>document.getElementById(id), clone=x=>JSON.parse(JSON.stringify(x));
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -1630,10 +1630,34 @@ function certThumbGet(cert,fname){const k=cert.id+'|'+fname;if(CERT_TH.has(k))re
  const pr=certThQ=certThQ.catch(()=>{}).then(async()=>{const f=await certGet(cert.id);if(!f)throw new Error('파일 없음');const file=new File([f.data],fname,{type:f.type||'application/pdf'}),url=URL.createObjectURL(file);let thumb='';
   if(file.type==='application/pdf'){await ocrLoadPdf();const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(f.data).slice()}).promise;const c=await ocrRenderPage({doc,num:1},36);thumb=c.toDataURL('image/jpeg',.8);try{doc.destroy();}catch(e){}}else thumb=url;
   return {file,url,thumb};});CERT_TH.set(k,pr);pr.catch(()=>CERT_TH.delete(k));return pr;}
-async function certDownloadAll(staff,list,btn){const rec=peekRecord(staff.id);if(!confirm(staffName(staff)+' 선생님 수료증 '+list.length+'개를 내려받습니다.\n파일 이름은 “'+staffName(staff)+'_교육명”이고, 보통 다운로드 폴더에 저장됩니다.\n\n브라우저가 “여러 파일 다운로드”를 물으면 “허용”을 누르십시오.'))return;
- const t0=btn&&btn.textContent;if(btn)btn.disabled=true;let ok=0,fail=[];
- for(const [i,e] of list.entries()){const a=rec[e.id];if(!a||!a.cert)continue;if(btn)btn.textContent='내려받는 중… '+(i+1)+'/'+list.length;try{const c=await certThumbGet(a.cert,certFileName(staff,e,a.cert.type));certDownload(c);ok++;await new Promise(r=>setTimeout(r,450));}catch(x){fail.push(e.name);}}
- if(btn){btn.disabled=false;btn.textContent=t0;}say('수료증 '+ok+'개를 내려받았습니다.'+(fail.length?' 내려받지 못한 것: '+fail.join(', '):' 다운로드 폴더를 확인하십시오.'),!!fail.length);}
+// ===== 5.05 수료증 모두 받기: 한 장씩, 교육명대로 =====
+function certOnePagePdf(jpeg,wpx,hpx,wpt,hpt){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length;};
+ const obj=(i,s)=>{offs[i]=len;push(i+' 0 obj\n'+s+'\nendobj\n');};
+ push('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+wpt+' '+hpt+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+ offs[4]=len;push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+wpx+' /Height '+hpx+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>\nstream\n');push(jpeg);push('\nendstream\nendobj\n');
+ const cs='q '+wpt+' 0 0 '+hpt+' 0 0 cm /Im0 Do Q';obj(5,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+ const xr=len;let x='xref\n0 6\n0000000000 65535 f \n';for(let i=1;i<=5;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+ push(x+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');return new Blob(parts,{type:'application/pdf'});}
+// 수료증 하나를 한 장짜리 파일들로: [{blob,name}]
+async function certSplitFiles(cert,base){const f=await certGet(cert.id);if(!f)throw new Error('파일 없음');const type=f.type||cert.type||'application/pdf';
+ const clean=s=>s.replace(/[\\/:*?"<>|\n\r\t]+/g,'_').replace(/\s+/g,' ').trim().slice(0,120);
+ if(type!=='application/pdf'){const ext=/png/i.test(type)?'png':'jpg';return [{blob:new Blob([f.data],{type}),name:clean(base)+'.'+ext}];}
+ await ocrLoadPdf();const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(f.data).slice()}).promise;const n=doc.numPages;
+ try{if(n<=1)return [{blob:new Blob([f.data],{type:'application/pdf'}),name:clean(base)+'.pdf'}];
+  const out=[];for(let p=1;p<=n;p++){const page=await doc.getPage(p),v1=page.getViewport({scale:1});const c=await ocrRenderPage({doc,num:p},200);
+   const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));const jpeg=new Uint8Array(await jb.arrayBuffer());
+   out.push({blob:certOnePagePdf(jpeg,c.width,c.height,Math.round(v1.width*100)/100,Math.round(v1.height*100)/100),name:clean(base+' ('+p+'쪽)')+'.pdf'});}
+  return out;}finally{try{doc.destroy();}catch(e){}}}
+async function certDownloadAll(staff,list,btn){const rec=peekRecord(staff.id);
+ if(!confirm(staffName(staff)+' 선생님 수료증 '+list.length+'개를 내려받습니다.\n\n· 파일 이름은 교육명대로 “'+staffName(staff)+'_교육명”입니다.\n· 여러 장이 한 파일에 들어 있는 수료증은 한 장씩 나눠 “교육명 (1쪽)”, “교육명 (2쪽)”으로 저장합니다.\n· 보통 다운로드 폴더에 저장됩니다.\n\n브라우저가 “여러 파일 다운로드”를 물으면 “허용”을 누르십시오.'))return;
+ const t0=btn&&btn.textContent;if(btn)btn.disabled=true;let files=0,split=0,fail=[];
+ for(const [i,e] of list.entries()){const a=rec[e.id];if(!a||!a.cert)continue;if(btn)btn.textContent='내려받는 중… '+(i+1)+'/'+list.length;
+  try{const fs=await certSplitFiles(a.cert,staffName(staff)+'_'+e.name);if(fs.length>1)split++;
+   for(const x of fs){const url=URL.createObjectURL(x.blob);const link=el('a',{href:url,download:x.name});document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);files++;await new Promise(r=>setTimeout(r,450));}}
+  catch(x){fail.push(e.name);}}
+ if(btn){btn.disabled=false;btn.textContent=t0;}
+ say('수료증 '+files+'장을 한 장씩 내려받았습니다'+(split?' (여러 장짜리 수료증 '+split+'개는 쪽마다 나눠 저장)':'')+'.'+(fail.length?' 내려받지 못한 것: '+fail.join(', '):' 다운로드 폴더를 확인하십시오.'),!!fail.length);}
 function certDownload(c){const a=el('a',{href:c.url,download:c.file.name});document.body.append(a);a.click();a.remove();}
 function certThumbCell(staff,e,a){if(!a||!a.cert)return el('span',{class:'small no'},'—');const fname=certFileName(staff,e,a.cert.type);let ready=null;
  const box=el('div',{class:'cert-th',draggable:'true',title:'누르면 크게 보기 · 끌어서 다른 사이트의 파일 올리기 칸이나 바탕화면에 놓으면 이 수료증 파일 하나만 옮겨집니다','aria-label':e.name+' 수료증 (누르면 크게 보기)',role:'button',tabindex:'0',
