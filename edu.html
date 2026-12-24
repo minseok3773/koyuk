@@ -43,12 +43,13 @@ th:first-child{width:23%}th:nth-child(2){width:40%}
 #howto{font-size:13px;line-height:1.6;background:#f4f8fb;border:1px solid #d7e2e8;border-radius:8px;padding:9px 12px;margin-top:12px;color:#29435a}#howto b{color:#15334a}
 @media print{#howto{font-size:8.5pt;padding:4px 6px}.same,.target{font-size:8pt}}
 .tbd-name{display:block;padding:3px 0 5px;color:#193048}.tbd{display:inline-block;font-size:12px;font-weight:700;background:#ece7fb;color:#4b3a99;border-radius:4px;padding:2px 6px;margin:2px 0}.tbd-site{color:#43566b}.mnote{flex-basis:100%;font-size:12.5px;color:#456}
+#filesave{background:#126e64;color:#fff;border-color:#126e64;font-weight:700}#filesave:hover{background:#09594f}#savestate{font-size:12.5px;color:#2f7a6e;line-height:1.4}#savestate.warn{color:#a3341a;font-weight:700}@media screen and (max-width:750px){#savestate{grid-column:1/-1}}@media print{#savestate,#filesave{display:none}}
 </style>
 
 </head>
 <body><main id="staff-education">
 <header><b>새희망둥지　 /　 2027년 직원교육</b><h1>온라인 교육내용 및 수강처</h1></header>
-<section><div id="mine"><label>내 이름 <input id="myname" maxlength="20" placeholder="예: 홍길동" autocomplete="name"></label><div id="prog" aria-live="polite"></div></div><nav><input type="search" id="q" placeholder="교육명·교육내용·수강처 검색" aria-label="교육명·교육내용·수강처 검색"><select id="category" aria-label="교육 분야 선택"><option value="">전체 교육 분야</option><option>신고의무자 교육</option><option>장애인식·인권 교육</option><option>직장·근로 교육</option><option>자살예방·정신건강 교육</option><option>안전·보건 교육</option><option>보수교육</option></select><select id="need" aria-label="필수·선택"><option value="">필수·선택 전체</option><option value="필수">필수교육만</option><option value="선택">선택교육만</option></select><select id="todo" aria-label="체크 상태"><option value="">체크 상태 전체</option><option value="left">아직 다 못 한 교육</option><option value="done">네 가지 모두 끝낸 교육</option></select><select id="site" aria-label="수강처 선택"><option value="">전체 수강 사이트</option><option>경기도 지식(GSEEK)</option><option>한국사회복지사협회 · 보수교육센터</option><option>정신건강전문요원 관리시스템</option><option>국립정신건강센터</option><option>국토안전관리원 · 소규모취약시설 안전관리시스템</option><option>한국보건복지인재원(KOHI) · 보건복지배움인</option><option>한국보건복지인재원(KOHI) · 정신건강증진시설 인권교육</option><option>한국생명존중희망재단 · 자살예방교육</option></select><button id="clear">초기화</button><button id="save">CSV 저장</button><button id="print">인쇄 / PDF</button></nav>
+<section><div id="mine"><label>내 이름 <input id="myname" maxlength="20" placeholder="예: 홍길동" autocomplete="name"></label><div id="prog" aria-live="polite"></div></div><nav><input type="search" id="q" placeholder="교육명·교육내용·수강처 검색" aria-label="교육명·교육내용·수강처 검색"><select id="category" aria-label="교육 분야 선택"><option value="">전체 교육 분야</option><option>신고의무자 교육</option><option>장애인식·인권 교육</option><option>직장·근로 교육</option><option>자살예방·정신건강 교육</option><option>안전·보건 교육</option><option>보수교육</option></select><select id="need" aria-label="필수·선택"><option value="">필수·선택 전체</option><option value="필수">필수교육만</option><option value="선택">선택교육만</option></select><select id="todo" aria-label="체크 상태"><option value="">체크 상태 전체</option><option value="left">아직 다 못 한 교육</option><option value="done">네 가지 모두 끝낸 교육</option></select><select id="site" aria-label="수강처 선택"><option value="">전체 수강 사이트</option><option>경기도 지식(GSEEK)</option><option>한국사회복지사협회 · 보수교육센터</option><option>정신건강전문요원 관리시스템</option><option>국립정신건강센터</option><option>국토안전관리원 · 소규모취약시설 안전관리시스템</option><option>한국보건복지인재원(KOHI) · 보건복지배움인</option><option>한국보건복지인재원(KOHI) · 정신건강증진시설 인권교육</option><option>한국생명존중희망재단 · 자살예방교육</option></select><button id="clear">초기화</button><button id="filesave" title="체크한 내용을 파일에 영구 저장">💾 저장</button><button id="save">CSV 저장</button><button id="print">인쇄 / PDF</button><span id="savestate" aria-live="polite"></span></nav>
 <aside><output id="count" aria-live="polite">전체 29개 교육</output></aside></section>
 <table aria-label="직원 온라인 교육 목록"><thead><tr><th scope="col">등록 교육명</th><th scope="col">교육내용</th><th scope="col">수강 사이트</th><th scope="col" class="chkh">내 진행 체크</th></tr></thead><tbody><tr data-need="필수" data-cat="직장·근로 교육" data-kind="강좌 상세"><td><span class="catlabel"><b class="need req">필수</b> 직장·근로 교육</span><a href="https://www.gseek.kr/course/online/job-mandatory/legal/other/personal-information-protection" target="_blank" rel="noopener noreferrer" title="개인정보보호교육 · 강좌 상세 새 탭에서 열기">개인정보보호교육</a><small class="course">[별별고민다방] 정상훈과 함께하는 개인정보보호 교육</small></td><td class="lessons"><div class="meta">GSEEK <span class="duration">· 1시간 5분</span></div><ol><li>개인정보의 중요성</li><li>개인정보보호 실무 가이드</li><li>안전한 관리 및 유출·노출 시 조치사항</li><li>기술 발전에 따른 개인정보 보호의 변화</li></ol></td><td><a href="https://www.gseek.kr/" target="_blank" rel="noopener noreferrer" title="경기도 지식(GSEEK) 새 탭에서 열기">경기도 지식(GSEEK)</a></td><td class="chk"></td></tr>
 <tr data-need="필수" data-cat="직장·근로 교육" data-kind="강좌 상세"><td><span class="catlabel"><b class="need req">필수</b> 직장·근로 교육</span><a href="https://www.gseek.kr/course/online/job-mandatory/legal/other/workplace-bullying-prevention" target="_blank" rel="noopener noreferrer" title="갑질예방교육 · 강좌 상세 새 탭에서 열기">갑질예방교육</a></td><td class="lessons"><div class="meta">국가청렴권익교육원 <span class="duration">· 1시간 15분</span></div><ol><li>갑질의 개념 및 판단 기준</li><li>주요 유형별 갑질 사례(1~3)</li><li>갑질 행위 대응 방법(1~2)</li></ol></td><td><a href="https://www.gseek.kr/" target="_blank" rel="noopener noreferrer" title="경기도 지식(GSEEK) 새 탭에서 열기">경기도 지식(GSEEK)</a></td><td class="chk"></td></tr>
@@ -82,8 +83,10 @@ th:first-child{width:23%}th:nth-child(2){width:40%}
 <tr data-need="필수" data-cat="보수교육" data-kind="교육 안내"><td><span class="catlabel"><b class="need req">필수</b> 보수교육</span><a href="https://www.ncmh.go.kr:2450/dev/loginForm.do" target="_blank" rel="noopener noreferrer" title="정신건강전문요원 보수교육(개별) · 교육 안내 새 탭에서 열기">정신건강전문요원 보수교육(개별)</a><small class="target">대상: 정신건강전문요원 자격 소지자 (본인 자격 분야 과정)</small></td><td class="lessons"><div class="meta">자격 분야별 협회·학회 (예: 한국정신건강사회복지사협회) <span class="duration">· 8시간</span></div><ol><li>본인 자격 분야(사회복지·간호·임상심리·작업치료)의 직무 과정</li></ol><p class="note">일정과 신청은 관리시스템과 본인 분야 협회 공지에서 확인. 면제·유예는 그해 신청 마감 전에 신청.</p></td><td><a href="https://www.ncmh.go.kr:2450/dev/loginForm.do" target="_blank" rel="noopener noreferrer" title="정신건강전문요원 관리시스템 새 탭에서 열기">정신건강전문요원 관리시스템</a><small class="next">교육 안내</small></td><td class="chk"></td></tr>
 </tbody></table><div id="empty" hidden>일치하는 교육이 없습니다.</div>
 <footer>새희망둥지 2027년 직원교육 · 로그인 없이 누구나 사용 · 체크한 내용은 각자 쓰는 휴대폰·PC의 브라우저에 저장됩니다</footer></main>
+<script type="application/json" id="saved-checks">null</script>
 <script>
 (function initEducation(){
+  var PRISTINE='<!doctype html>\n'+document.documentElement.outerHTML;
   const root=document.getElementById('staff-education');
   const el=id=>root.querySelector('#'+id);
   const q=el('q'),site=el('site'),category=el('category'),need=el('need'),todo=el('todo'),rows=Array.from(root.querySelectorAll('tbody tr'));
@@ -118,13 +121,31 @@ th:first-child{width:23%}th:nth-child(2){width:40%}
   /* ===== 내 진행 체크 — 로그인 없이 각자 쓰는 기기의 브라우저(localStorage)에 저장 ===== */
   var KEY='saehopeEduGuide2027';
   var STEPS=[['study','수강 완료'],['cert','이수증 제출'],['hopeCert','희망이음 이수증 등록'],['hopeLog','희망이음 교육일지 작성']];
-  var STATE=(function(){try{var v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object'&&v.items&&typeof v.items==='object')return v;}catch(e){}return {v:1,name:'',items:{}};})();
-  var myname=el('myname');
+  /* 저장은 두 겹:
+     ① 자동 저장 — 체크할 때마다 이 브라우저(localStorage)에 저장. 내려받은 파일마다 따로 칸을 씀(같은 PC에서 여러 사람 파일이 섞이지 않게).
+     ② 💾 저장 — 체크 내용을 html 파일 안(#saved-checks)에 넣어 파일 자체로 저장. 브라우저 기록을 지우거나 다른 PC에서 열어도 그대로 남음.
+        크롬·엣지는 처음 한 번 저장 위치를 고르면 다음부터 같은 파일에 덮어씀. 다른 브라우저는 새 파일로 내려받음.
+     열 때는 파일 안 기록과 브라우저 기록 중 더 최근 것을 씀. */
+  function okState(v){return v&&typeof v==='object'&&v.items&&typeof v.items==='object'&&!Array.isArray(v.items)?v:null;}
+  var EMB=(function(){try{var t=document.getElementById('saved-checks');return okState(t&&JSON.parse(t.textContent||'null'));}catch(e){return null;}})();
+  var FILEID=EMB&&typeof EMB.id==='string'&&/^[a-z0-9]{6,40}$/.test(EMB.id)?EMB.id:'';
+  var LSKEY=FILEID?KEY+':'+FILEID:KEY,LINKED=[],LSOK=true,DIRTY=false;
+  function readLS(k){try{return okState(JSON.parse(localStorage.getItem(k)||'null'));}catch(e){LSOK=false;return null;}}
+  var STATE=(function(){var a=EMB,b=readLS(LSKEY),p=!a?b:!b?a:((b.savedAt||0)>=(a.savedAt||0)?b:a);var s=p?JSON.parse(JSON.stringify(p)):{v:1,name:'',items:{}};if(FILEID)s.id=FILEID;return s;})();
+  var myname=el('myname'),stateEl=el('savestate');
   function nameKey(r){return course(r).textContent.trim();}
   function stOf(r){return STATE.items[nameKey(r)]||{};}
   function todoOf(r){var st=stOf(r);return STEPS.every(function(x){return st[x[0]];})?'done':'left';}
-  function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(STATE));}catch(e){alert('체크를 저장하지 못했습니다. 브라우저 저장 공간을 확인하십시오.');}}
+  function two(n){return String(n).padStart(2,'0');}
+  function today(){var d=new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());}
+  function hm(t){var d=new Date(t),n=new Date();return (d.toDateString()===n.toDateString()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+two(d.getHours())+':'+two(d.getMinutes());}
+  function stamp(msg){if(!stateEl)return;var t=[];
+    if(!LSOK)t.push('⚠ 이 브라우저는 자동 저장이 안 됩니다 · 💾 저장을 누르십시오');else if(STATE.savedAt)t.push('✔ 자동 저장 '+hm(STATE.savedAt));
+    if(STATE.fileAt)t.push('💾 파일 저장 '+hm(STATE.fileAt)+((STATE.savedAt||0)>STATE.fileAt+1000?' (이후 바뀐 것 있음)':''));
+    stateEl.textContent=msg||t.join(' · ');stateEl.classList.toggle('warn',!LSOK);}
+  function save(){STATE.savedAt=Date.now();DIRTY=true;var j=JSON.stringify(STATE);
+    try{localStorage.setItem(LSKEY,j);LINKED.forEach(function(k){localStorage.setItem(k,j);});LSOK=true;}catch(e){LSOK=false;}
+    stamp();}
   function paintRow(r){var st=stOf(r),td=r.querySelector('td.chk');td.replaceChildren();
     STEPS.forEach(function(x){var k=x[0],lab=document.createElement('label'),cb=document.createElement('input'),t=document.createElement('span');
       cb.type='checkbox';cb.checked=!!st[k];cb.setAttribute('aria-label',nameKey(r)+' '+x[1]);
@@ -132,17 +153,55 @@ th:first-child{width:23%}th:nth-child(2){width:40%}
       t.textContent=x[1];if(st[k]){var d=document.createElement('small');d.className='d';d.textContent=st[k];t.append(d);lab.className='on';}
       lab.append(cb,t);td.append(lab);});
     r.classList.toggle('alldone',todoOf(r)==='done');}
-  function progress(){var all=rows.length,req=rows.filter(function(r){return r.dataset.need==='필수';}),out=[];
+  function progress(){var all=rows.length,req=rows.filter(function(r){return r.dataset.need==='필수';});
     var cnt=function(list,k){return list.filter(function(r){return stOf(r)[k];}).length;};
     var p=el('prog');p.replaceChildren();
     var add=function(txt,b,cls){var s=document.createElement('span');if(cls)s.className=cls;s.append(txt+' ');var e=document.createElement('b');e.textContent=b;s.append(e);p.append(s);};
-    add('필수교육 수강','' +cnt(req,'study')+' / '+req.length,'req');
+    add('필수교육 수강',cnt(req,'study')+' / '+req.length,'req');
     STEPS.forEach(function(x){add(x[1],cnt(rows,x[0])+' / '+all);});}
+  /* ----- 💾 저장: 파일 안에 체크 내용을 넣어 영구 저장 ----- */
+  var idb=null;
+  function db(){return idb||(idb=new Promise(function(ok,no){try{var q=indexedDB.open('saehopeEduGuideFiles',1);q.onupgradeneeded=function(){q.result.createObjectStore('h');};q.onsuccess=function(){ok(q.result);};q.onerror=function(){no(q.error);};}catch(e){no(e);}}));}
+  function hGet(id){return db().then(function(d){return new Promise(function(ok){var q=d.transaction('h').objectStore('h').get(id);q.onsuccess=function(){ok(q.result||null);};q.onerror=function(){ok(null);};});}).catch(function(){return null;});}
+  function hPut(id,h){return db().then(function(d){return new Promise(function(ok){try{var t=d.transaction('h','readwrite');t.objectStore('h').put(h,id);t.oncomplete=t.onerror=t.onabort=function(){ok();};}catch(e){ok();}});}).catch(function(){});}
+  function hDel(id){return db().then(function(d){return new Promise(function(ok){try{var t=d.transaction('h','readwrite');t.objectStore('h').delete(id);t.oncomplete=t.onerror=t.onabort=function(){ok();};}catch(e){ok();}});}).catch(function(){});}
+  function fileHtml(data){var block='<script type="application/json" id="saved-checks">'+JSON.stringify(data).replace(/</g,'\\u003c')+'<\/script>';
+    return PRISTINE.replace(/<script type="application\/json" id="saved-checks">[\s\S]*?<\/script>/,function(){return block;});}
+  function fileName(){var n=(STATE.name||'').replace(/[\\\/:*?"<>|\s]+/g,'').slice(0,20);return filename+(n?'_'+n:'')+'.html';}
+  function writeTo(h,html){return h.createWritable().then(function(w){return w.write(new Blob([html],{type:'text/html'})).then(function(){return w.close();});});}
+  function fileDone(id,how){var k=KEY+':'+id;if(k!==LSKEY&&LINKED.indexOf(k)<0)LINKED.push(k);STATE.fileAt=Date.now();save();DIRTY=false;stamp('💾 '+how+' · '+hm(STATE.fileAt));setTimeout(function(){stamp();},6000);}
+  async function saveFile(){
+    var btn=el('filesave');if(btn.disabled)return;btn.disabled=true;
+    try{
+      var id=FILEID||STATE.saveId;if(!id){id=STATE.saveId=Math.random().toString(36).slice(2,10)+Date.now().toString(36);save();}
+      var now=Date.now(),data={v:1,id:id,name:STATE.name||'',items:STATE.items,savedAt:Math.max(STATE.savedAt||0,now),fileAt:now},html=fileHtml(data);
+      try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+      if(window.showSaveFilePicker){
+        var h=await hGet(id),used=!!h;
+        try{
+          if(h){var p=await h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await h.requestPermission({mode:'readwrite'});if(p!=='granted')h=null;}
+          if(!h){h=await window.showSaveFilePicker({suggestedName:fileName(),types:[{description:'HTML 파일',accept:{'text/html':['.html','.htm']}}]});await hPut(id,h);}
+          await writeTo(h,html);fileDone(id,'“'+h.name+'” 파일에 저장했습니다');return;
+        }catch(e){
+          if(e&&e.name==='AbortError')return;
+          if(used){await hDel(id);try{h=await window.showSaveFilePicker({suggestedName:fileName(),types:[{description:'HTML 파일',accept:{'text/html':['.html','.htm']}}]});await hPut(id,h);await writeTo(h,html);fileDone(id,'“'+h.name+'” 파일에 저장했습니다');return;}catch(e2){if(e2&&e2.name==='AbortError')return;}}
+        }
+      }
+      var a=document.createElement('a'),url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+      a.href=url;a.download=fileName();root.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},10000);
+      fileDone(id,'“'+fileName()+'” 파일을 내려받았습니다. 다음부터 이 파일을 여십시오');
+    }finally{btn.disabled=false;}
+  }
+  el('filesave').onclick=function(){saveFile().catch(function(){stamp('저장하지 못했습니다. 다시 눌러 주십시오.');});};
   myname.value=STATE.name||'';
   myname.oninput=function(){STATE.name=myname.value.trim().slice(0,20);save();};
-  rows.forEach(paintRow);progress();
-  /* 다른 창·웹에서 기록이 바뀌면 다시 그림 */
-  window.addEventListener('storage',function(e){if(e.key!==KEY)return;try{var v=JSON.parse(e.newValue||'null');if(v&&v.items){STATE=v;myname.value=STATE.name||'';rows.forEach(paintRow);progress();show();}}catch(x){}});
+  rows.forEach(paintRow);progress();stamp();
+  /* 파일 안 기록이 더 최근이면 브라우저에도 옮겨 둠 */
+  if(EMB&&STATE.savedAt===EMB.savedAt){try{localStorage.setItem(LSKEY,JSON.stringify(STATE));}catch(e){LSOK=false;stamp();}}
+  /* 다른 창에서 같은 기록이 바뀌면 다시 그림 */
+  window.addEventListener('storage',function(e){if(e.key!==LSKEY)return;var v=okState((function(){try{return JSON.parse(e.newValue||'null');}catch(x){return null;}})());if(v){STATE=v;if(FILEID)STATE.id=FILEID;myname.value=STATE.name||'';rows.forEach(paintRow);progress();stamp();show();}});
+  /* 자동 저장이 안 되는 브라우저에서만, 파일에 저장 안 한 채 닫으면 묻기 */
+  window.addEventListener('beforeunload',function(e){if(!LSOK&&DIRTY){e.preventDefault();e.returnValue='';}});
   show();
 
 })();
