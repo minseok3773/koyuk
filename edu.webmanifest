@@ -1,0 +1,19 @@
+{
+  "name": "새희망둥지 직원 교육 수강처",
+  "short_name": "교육수강처",
+  "description": "새희망둥지 2027년 직원 온라인 교육내용 및 수강처",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./edu.html",
+  "start_url": "./edu.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f7",
+  "theme_color": "#15334a",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
