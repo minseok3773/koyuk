@@ -140,10 +140,13 @@ th:first-child{width:23%}th:nth-child(2){width:40%}
   closeBtn.addEventListener('click',closeGuide);
   guide.addEventListener('click',function(e){if(e.target===guide)closeGuide();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!guide.hidden)closeGuide();});
+  /* 범위는 edu.html 하나만. 예전(12/30)에 폴더 전체(koyuk/)로 등록된 것은 지워서 직원교육관리(koyuk.html)에 관여하지 않게 함 */
   function registerSW(){
-    if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
-      navigator.serviceWorker.register('./edu-sw.js',{scope:'./'}).catch(function(){});
-    }
+    if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
+    var dir=new URL('./',location.href).href,sw=navigator.serviceWorker;
+    (sw.getRegistrations?sw.getRegistrations():Promise.resolve([])).then(function(regs){
+      return Promise.all(regs.filter(function(r){var w=r.active||r.waiting||r.installing;return r.scope===dir&&w&&/\/edu-sw\.js$/.test(new URL(w.scriptURL).pathname);}).map(function(r){return r.unregister();}));
+    }).catch(function(){}).then(function(){return sw.register('./edu-sw.js',{scope:'./edu.html'});}).catch(function(){});
   }
   function start(){if(standalone())hideBtn();else showBtn();registerSW();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();

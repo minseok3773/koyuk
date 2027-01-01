@@ -6,7 +6,7 @@
   "dir": "ltr",
   "id": "./edu.html",
   "start_url": "./edu.html",
-  "scope": "./",
+  "scope": "./edu.html",
   "display": "standalone",
   "background_color": "#f2f5f7",
   "theme_color": "#15334a",
