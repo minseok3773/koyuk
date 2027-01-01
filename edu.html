@@ -66,18 +66,11 @@ th:first-child{width:23%}th:nth-child(2){width:40%}
 </style>
 
 <style id="personal-style">
-#hoursSummary{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;flex-basis:100%;border-top:1px solid #cfe1dd;padding-top:7px;font-size:14px}
-#hourTotals{display:flex;flex-wrap:wrap;gap:3px 16px;align-items:baseline}
-#hourTotals strong{font-size:19px;color:#005e52;margin-left:4px}
-#hourTotals b,#hoursSummary summary b{color:#0d625d}
-#hoursSummary details{margin-left:auto}
-#hoursSummary details[open]{flex-basis:100%}
-#hoursSummary summary{cursor:pointer;color:#355a6d}
-#hoursSummary p{color:#435f6e;font-size:13px;margin:6px 0}
-#missingTime,#hoursHint.invalid{color:#994212}
+#hoursSummary{flex-basis:100%;border-top:1px solid #cfe1dd;padding-top:7px;font-size:14px}
+#totalTime{font-size:19px;color:#005e52;margin-left:4px}
+#hoursHint.invalid{color:#994212}
 #hoursHint{display:block;margin-top:4px}
-@media screen and (max-width:750px){#hoursSummary details{margin-left:0}#hourTotals span:first-child{flex-basis:100%}}
-@media print{#hoursSummary,#hourTotals strong{font-size:10pt}#hoursSummary p{display:none}}
+@media print{#hoursSummary,#totalTime{font-size:10pt}}
 #personalBar,.form-actions,.edit-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 #personalBar{padding-top:12px;margin-top:14px;border-top:1px solid #dae6eb}
 #personalBar button,.edit-actions button{padding:7px 11px;font-size:13px}
@@ -121,19 +114,7 @@ tr[data-personal] .desc{white-space:pre-wrap}
 <body><main id="staff-education">
 <header><b>새희망둥지　 /　 2027년 직원교육</b><h1>온라인 교육내용 및 수강처</h1></header>
 <section><div id="mine"><label>내 이름 <input id="myname" maxlength="20" placeholder="예: 홍길동" autocomplete="name"></label><div id="prog" aria-live="polite"></div>
-  <div id="hoursSummary">
-    <div id="hourTotals" role="status" aria-live="polite" aria-atomic="true">
-      <span>총 교육시간 <strong id="totalTime">0시간</strong></span>
-      <span>공통 <b id="commonTime">0시간</b> + 개인 <b id="personalTime">0시간</b></span>
-      <span id="missingTime" hidden></span>
-    </div>
-    <details>
-      <summary>예상 인정시간 <b id="creditTime">0시간</b></summary>
-      <p>검색 조건과 관계없이 ‘수강 완료’한 교육만 합산합니다. 총 교육시간은 공통 교육의 안내 시간과 개인 교육에 입력한 시간을 더한 값입니다. 사회복지사보수교육은 안내된 최소 8시간으로 계산합니다.</p>
-      <p>예상 인정시간은 강좌에 표시된 이수 인정시간을 우선합니다. 그 외에는 직원교육관리의 분 환산 규칙을 교육별로 적용합니다. 실제 수료증과 기관 확인 결과에 따라 달라질 수 있습니다.</p>
-      <p>1시간 미만은 30분부터 0.5시간, 50분부터 1시간으로 계산하며 정확히 40분은 0.7시간입니다. 1시간 이상은 남은 분이 30분 이상일 때 0.5시간을 더합니다.</p>
-    </details>
-  </div>
+  <div id="hoursSummary" role="status" aria-live="polite" aria-atomic="true">총 교육시간 <strong id="totalTime">0시간</strong></div>
 </div><nav><input type="search" id="q" placeholder="교육명·교육내용·수강처 검색" aria-label="교육명·교육내용·수강처 검색"><select id="category" aria-label="교육 분야 선택"><option value="">전체 교육 분야</option><option>신고의무자 교육</option><option>장애인식·인권 교육</option><option>직장·근로 교육</option><option>자살예방·정신건강 교육</option><option>안전·보건 교육</option><option>보수교육</option></select><select id="need" aria-label="필수·선택"><option value="">필수·선택 전체</option><option value="필수">필수교육만</option><option value="선택">선택교육만</option><option value="해당자">해당자 교육만</option><option value="개인">개인 교육만</option></select><select id="todo" aria-label="체크 상태"><option value="">체크 상태 전체</option><option value="left">아직 다 못 한 교육</option><option value="done">네 가지 모두 끝낸 교육</option></select><select id="site" aria-label="수강처 선택"><option value="">전체 수강 사이트</option><option>경기도 지식(GSEEK)</option><option>한국사회복지사협회 · 보수교육센터</option><option>정신건강전문요원 관리시스템</option><option>한국조리사협회중앙회 · 조리사 위생교육</option><option>국립정신건강센터</option><option>국토안전관리원 · 소규모취약시설 안전관리시스템</option><option>한국보건복지인재원(KOHI) · 보건복지배움인</option><option>한국보건복지인재원(KOHI) · 정신건강증진시설 인권교육</option></select><button id="clear">초기화</button><button id="filesave" title="체크한 내용을 파일에 영구 저장">💾 저장</button><button id="save">CSV 저장</button><button id="print">인쇄 / PDF</button><button id="installApp" type="button" title="이 휴대폰·PC에 앱처럼 설치 (원할 때만)" hidden>📲 앱 설치</button><span id="savestate" aria-live="polite"></span></nav>
 <div id="personalBar">
   <button id="addPersonal">＋ 개인 교육 추가</button>
@@ -365,43 +346,36 @@ tr[data-personal] .desc{white-space:pre-wrap}
     if(minutes<60)return minutes===40 ? 7 : (minutes<50 ? 5 : 10);
     return Math.floor(minutes/60)*10 + (minutes%60>=30 ? 5 : 0);
   }
-  function courseTime(row){
+  function courseMinutes(row){
     const personal=personalOf(row);
     const duration=personal ? personal.hours : (row.querySelector('.duration')?.textContent||'')
       .replace(/^·\s*/,'').replace(/^매년\s*(\d+시간)\s*\(\d+평점\)\s*이상$/,'$1');
-    const minutes=parseMinutes(duration);
+    return parseMinutes(duration);
+  }
+  function courseTime(row){
+    const minutes=courseMinutes(row);
     const credit=row.querySelector('.credit')?.textContent.trim().match(/^(\d+(?:\.\d+)?)시간\s*이수\s*인정$/);
     const tenths=credit ? Math.round(Number(credit[1])*10) : minutes===null ? null : creditTenths(minutes);
     return {minutes,tenths};
   }
-  function updateTimeTotals(){
-    let common=0,personal=0,credit=0,missing=0;
+  function updateTimeTotal(){
+    let total=0;
     for(const row of rows){
-      if(!stOf(row).study)continue;
-      const {minutes,tenths}=courseTime(row);
-      if(minutes===null)missing++;
-      else if(row.dataset.personal)personal+=minutes;
-      else common+=minutes;
-      credit+=tenths??0;
+      if(stOf(row).study)total+=courseMinutes(row)??0;
     }
-    el('commonTime').textContent=durationText(common);
-    el('personalTime').textContent=durationText(personal);
-    el('totalTime').textContent=durationText(common+personal);
-    el('creditTime').textContent=(credit/10)+'시간';
-    el('missingTime').hidden=!missing;
-    el('missingTime').textContent=missing?'시간 미확인 '+missing+'건은 총 교육시간에서 제외':'';
+    el('totalTime').textContent=durationText(total);
   }
   function showHoursHint(){
     const text=el('pHours').value.trim(), minutes=parseMinutes(text);
     const hint=el('hoursHint');
     hint.classList.toggle('invalid',!!text && !minutes);
     hint.textContent=!text?'예: 1.5시간, 1:30, 90분' : !minutes?'시간을 확인하세요.':
-      durationText(minutes)+' · 예상 인정 '+creditTenths(minutes)/10+'시간';
+      durationText(minutes);
   }
   el('pHours').oninput=showHoursHint;
   function progress(){
-    updateTimeTotals();
-   var all=rows.length,req=rows.filter(function(r){return r.dataset.need==='필수';});
+    updateTimeTotal();
+    var all=rows.length,req=rows.filter(function(r){return r.dataset.need==='필수';});
     var cnt=function(list,k){return list.filter(function(r){return stOf(r)[k];}).length;};
     var p=el('prog');p.replaceChildren();
     var add=function(txt,b,cls){var s=document.createElement('span');if(cls)s.className=cls;s.append(txt+' ');var e=document.createElement('b');e.textContent=b;s.append(e);p.append(s);};
