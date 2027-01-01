@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>수강처 배포 검토 · 새희망둥지</title>
+  <link rel="stylesheet" href="tools/edu-admin/admin.css">
+  <script defer src="tools/edu-admin/compare.js"></script>
+  <script defer src="tools/edu-admin/preview.js"></script>
+  <script defer src="tools/edu-admin/admin.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11q7-1 15 4 8-5 15-4v16q-8-1-15 4-7-5-15-4zM18 15v16"/><path d="M12 5q5 0 6 6 4-9 10-8" stroke="#7fe5c5" stroke-linecap="round"/></svg>
+        새희망둥지 <span>관리자</span>
+      </div>
+      <a href="./edu.html" target="_blank" rel="noopener">직원용 수강처 ↗</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading bar">
+      <h1>수강처 배포 검토</h1>
+      <button id="refresh" type="button">↻ 다시 확인</button>
+    </div>
+    <div class="source">
+      <label for="pulls">검토할 수정본</label>
+      <select id="pulls" disabled><option value="">GitHub에서 확인 중…</option></select>
+      <input type="file" id="file" accept=".htm,.html,text/html" hidden>
+      <button type="button" id="openFile">파일 미리보기</button>
+      <button type="button" id="help">사용 방법</button>
+    </div>
+    <p id="status" role="status" aria-live="polite">직원용 수강처를 불러오는 중입니다.</p>
+    <div class="workspace">
+      <section class="panel preview" id="previewPanel" aria-label="수강처 미리보기">
+        <div class="toolbar bar">
+          <div class="switch" role="group" aria-label="검토 화면 선택">
+            <button id="current" aria-pressed="true" disabled>현재 직원용</button>
+            <button id="candidate" aria-pressed="false" disabled>수정본</button>
+          </div>
+          <div class="actions">
+            <button id="mobile" aria-pressed="false" title="휴대폰 너비로 보기">휴대폰</button>
+            <button id="expand" aria-pressed="false">크게 보기</button>
+          </div>
+        </div>
+        <div class="canvas">
+          <iframe sandbox="allow-scripts" title="교육 수강처 검토 화면" referrerpolicy="no-referrer" id="preview"></iframe>
+        </div>
+        <p class="caption">검토 화면에서 입력한 이름과 체크는 직원 기록과 분리되며 화면을 전환하면 초기화됩니다.</p>
+      </section>
+      <aside class="panel" aria-label="변경 내용과 배포">
+        <div class="summary">
+          <div class="bar"><h2>변경 내용</h2><span id="badge">확인 중</span></div>
+          <p id="version"></p>
+          <div id="counts" hidden>
+            <div>추가<strong id="added">0</strong></div>
+            <div>수정<strong id="changed">0</strong></div>
+            <div>삭제<strong id="removed">0</strong></div>
+          </div>
+          <div id="changes"></div>
+          <a id="sourceLink" target="_blank" rel="noopener" hidden>GitHub에서 코드 변경 확인 ↗</a>
+        </div>
+        <div class="publish">
+          <label class="check"><input id="reviewed" type="checkbox" disabled>수정본의 화면과 변경 내용을 검토했습니다.</label>
+          <button class="primary" id="deploy" disabled>배포</button>
+          <p class="caption" id="hint">GitHub에서 병합 권한이 있는 관리자가 최종 승인해야 직원에게 반영됩니다.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <h2 id="guideTitle">수정본을 검토하고 배포하는 방법</h2>
+    <ol>
+      <li>코드 수정을 요청할 때 <b>“수강처 수정본을 관리자 검토용으로 만들어 줘”</b>라고 알려 주세요. 수정한 <code>edu.html</code>만 별도 브랜치에서 GitHub 변경 요청(PR)으로 올립니다. 이때 병합하지 않습니다.</li>
+      <li>여기서 <b>다시 확인</b>을 누르고 해당 수정본을 선택하세요. 현재 직원용과 수정본을 번갈아 보며 교육명, 진행 체크와 코드 변경을 확인하세요.</li>
+      <li>검토를 마치면 확인란을 체크하고 <b>배포</b>를 누르세요. GitHub에서 같은 번호와 커밋인지 확인한 다음 <b>Merge pull request</b>와 <b>Confirm merge</b>를 누릅니다.</li>
+      <li>배포 후 직원은 인터넷에 연결하여 웹주소나 설치 앱을 새로고침합니다. 따로 내려받은 HTML 파일에는 반영되지 않습니다.</li>
+    </ol>
+    <p>파일 미리보기는 이 기기에서만 열립니다. 이름과 체크가 들어간 개인 저장 파일은 GitHub에 올리지 마세요. 이 저장소의 수정본은 공개됩니다.</p>
+    <button class="primary close">확인</button>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">직원용 수강처를 배포할까요?</h2>
+    <p id="confirmVersion"></p>
+    <p>GitHub에서 <b>마지막 커밋 번호</b>가 일치하는지 확인하고 <b>Merge pull request → Confirm merge</b>를 누르세요. 번호가 다르면 병합하지 말고 여기서 다시 검토하세요.</p>
+    <p>병합 후 GitHub Pages에 반영되기까지 몇 분이 걸릴 수 있습니다. 이 화면으로 돌아와 다시 확인하세요.</p>
+    <div class="actions"><button class="close">취소</button><a id="approve" class="primary" target="_blank" rel="noopener">GitHub에서 최종 승인 ↗</a></div>
+  </dialog>
+</body>
+</html>
